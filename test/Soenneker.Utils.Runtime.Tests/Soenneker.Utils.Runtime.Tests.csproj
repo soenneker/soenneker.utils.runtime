@@ -8,7 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Tests.Attributes.Local" Version="11.0.185" />
+        <PackageReference Include="Soenneker.Tests.Attributes.Local" Version="11.0.186" />
         <PackageReference Include="TUnit" Version="1.88.1" />
     </ItemGroup>
 
