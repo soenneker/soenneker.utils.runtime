@@ -12,12 +12,16 @@ public class RuntimeUtilTests
     }
 
     [LocalOnly]
+    [Test]
+    [Skip("Manual")]
     public void IsWindows()
     {
         bool result = RuntimeUtil.IsWindows();
     }
 
     [LocalOnly]
+    [Test]
+    [Skip("Manual")]
     public async ValueTask IsContainer()
     {
         bool result = await RuntimeUtil.IsContainer(System.Threading.CancellationToken.None);
