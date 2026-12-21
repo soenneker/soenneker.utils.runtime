@@ -61,6 +61,7 @@ public static class RuntimeUtil
     [Pure, MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsIos() => OperatingSystem.IsIOS();
 
+    // ValueAtomicNullableBool.Read returns -1 for unknown, 0 for false and 1 for true.
     private static ValueAtomicNullableBool _isGitHubAction = new();
     private static ValueAtomicNullableBool _isAzureFunction = new();
     private static ValueAtomicNullableBool _isAzureAppService = new();
@@ -76,9 +77,9 @@ public static class RuntimeUtil
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            bool? cached = _isGitHubAction.Value;
-            if (cached is not null)
-                return cached.Value;
+            int cached = _isGitHubAction.Read();
+            if (cached >= 0)
+                return cached == 1;
 
             string? actionStr = Environment.GetEnvironmentVariable("GITHUB_ACTIONS");
 
@@ -100,9 +101,9 @@ public static class RuntimeUtil
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            bool? cached = _isAzureFunction.Value;
-            if (cached is not null)
-                return cached.Value;
+            int cached = _isAzureFunction.Read();
+            if (cached >= 0)
+                return cached == 1;
 
             bool value = Environment.GetEnvironmentVariable("FUNCTIONS_WORKER_RUNTIME")
                                     .HasContent();
@@ -123,9 +124,9 @@ public static class RuntimeUtil
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            bool? cached = _isAzureAppService.Value;
-            if (cached is not null)
-                return cached.Value;
+            int cached = _isAzureAppService.Read();
+            if (cached >= 0)
+                return cached == 1;
 
             bool value = (Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME") ?? Environment.GetEnvironmentVariable("WEBSITE_INSTANCE_ID")).HasContent();
 
