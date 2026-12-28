@@ -135,6 +135,44 @@ public static class RuntimeUtil
         }
     }
 
+    private static ValueAtomicNullableBool _isFlyIo = new();
+    private static ValueAtomicNullableBool _isFlyMachine = new();
+
+    /// <summary>
+    /// Determines whether the process is running on Fly.io by checking <c>FLY_APP_NAME</c>.
+    /// The result is cached on first use.
+    /// </summary>
+    [Pure]
+    public static bool IsFlyIo() => HasEnvironmentValue(ref _isFlyIo, "FLY_APP_NAME");
+
+    /// <summary>
+    /// Determines whether the process is running on a Fly Machine by checking <c>FLY_MACHINE_ID</c>.
+    /// The result is cached on first use.
+    /// </summary>
+    [Pure]
+    public static bool IsFlyMachine() => HasEnvironmentValue(ref _isFlyMachine, "FLY_MACHINE_ID");
+
+    /// <summary>
+    /// Gets the Fly.io region code from <c>FLY_REGION</c>, or <see langword="null"/> if missing or blank.
+    /// </summary>
+    [Pure]
+    public static string? GetFlyRegion()
+    {
+        string? region = Environment.GetEnvironmentVariable("FLY_REGION");
+        return string.IsNullOrWhiteSpace(region) ? null : region;
+    }
+
+    private static bool HasEnvironmentValue(ref ValueAtomicNullableBool flag, string variable)
+    {
+        int cached = flag.Read();
+        if (cached >= 0)
+            return cached == 1;
+
+        bool value = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(variable));
+        flag.TrySet(value);
+        return value;
+    }
+
     /// <summary>
     /// Async singleton that determines whether the current process is running inside a container.
     /// The result is cached after the first evaluation.
