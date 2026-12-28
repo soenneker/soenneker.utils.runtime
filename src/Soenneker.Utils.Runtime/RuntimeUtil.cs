@@ -162,6 +162,13 @@ public static class RuntimeUtil
         return string.IsNullOrWhiteSpace(region) ? null : region;
     }
 
+    /// <summary>
+    /// Returns the conventional Soenneker data directory on Fly.io, or <see langword="null"/> outside Fly.io.
+    /// This does not check whether the directory exists or a volume is mounted.
+    /// </summary>
+    [Pure]
+    public static string? GetFlyDataDirectory() => IsFlyMachine() || IsFlyIo() ? "/app/App_Data" : null;
+
     private static bool HasEnvironmentValue(ref ValueAtomicNullableBool flag, string variable)
     {
         int cached = flag.Read();
